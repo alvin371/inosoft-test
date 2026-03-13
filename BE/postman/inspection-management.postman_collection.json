@@ -1,0 +1,1988 @@
+{
+    "info": {
+        "_postman_id": "36d20f5d-956f-4222-ab98-e78d0344fbfe",
+        "name": "Inspection Management API",
+        "description": "# Item Inspection Management System API\n\nRESTful API for managing the full inspection lifecycle — from creating open inspections through review to completion.\n\n## Workflow\n```\nopen  →  for_review  →  completed\n          ↓\n         open  (return for revision)\n```\n\n## Response Format\nAll endpoints return a consistent envelope:\n\n**List response:**\n```json\n{ \"status_code\": 200, \"message\": \"...\", \"items\": [], \"meta\": { \"total_page\": 1, \"total\": 0, \"page\": 1, \"per_page\": 10 }, \"success\": true, \"version\": \"1.0.0\" }\n```\n\n**Detail response:**\n```json\n{ \"status_code\": 200, \"message\": \"...\", \"data\": {}, \"success\": true, \"version\": \"1.0.0\" }\n```\n\n**Error response:**\n```json\n{ \"success\": false, \"error_message\": \"...\", \"stack_trace\": null, \"errors\": null, \"status_code\": 422, \"version\": \"1.0.0\" }\n```",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{bearerToken}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8000/api",
+            "type": "string"
+        },
+        {
+            "key": "bearerToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "inspectionId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "itemId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Inspections",
+            "item": [
+                {
+                    "name": "Bulk delete inspections",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/delete",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "delete"
+                            ]
+                        },
+                        "description": "Soft-deletes one or more inspections. All target inspections must have status `open`.\nIf any are not `open`, the entire operation is aborted (transactional).",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"ids\": [\n        \"00000000-0000-0000-0000-000000000000\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List inspections",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections"
+                            ]
+                        },
+                        "description": "Returns a paginated list of inspections. Supports filtering by status, search term,\nlocation, service type, and date range."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create inspection",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections"
+                            ]
+                        },
+                        "description": "Creates a new inspection. Use `action = save_open` to save as draft or\n`action = submit` to immediately submit for review.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"service_type_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"scope_of_work_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"location_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"charge_to_customer\": true,\n    \"customer_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"dc_code\": \"string\",\n    \"estimated_completion_date\": \"2026-03-13T00:00:00Z\",\n    \"note_to_yard\": \"string\",\n    \"action\": \"save_open\",\n    \"comment\": \"string\",\n    \"items\": [\n        {\n            \"inventory_item_id\": \"00000000-0000-0000-0000-000000000000\",\n            \"lot_id\": \"00000000-0000-0000-0000-000000000000\",\n            \"qty_required\": 1,\n            \"remarks\": \"string\",\n            \"sort_order\": 1\n        }\n    ],\n    \"charges\": [\n        {\n            \"service_code\": \"string\",\n            \"service_description\": \"string\",\n            \"qty\": 1,\n            \"unit_price\": 1,\n            \"currency\": \"string\"\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get inspection detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns the full detail of a single inspection including items, results,\ncharges, reviews, and status history."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update inspection",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an inspection. Only allowed when the inspection status is `open`.\nProviding `items` replaces all existing items. Providing `charges` replaces all existing charges.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"service_type_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"scope_of_work_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"location_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"charge_to_customer\": true,\n    \"customer_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"dc_code\": \"string\",\n    \"estimated_completion_date\": \"2026-03-13T00:00:00Z\",\n    \"note_to_yard\": \"string\",\n    \"items\": [\n        {\n            \"inventory_item_id\": \"00000000-0000-0000-0000-000000000000\",\n            \"lot_id\": \"00000000-0000-0000-0000-000000000000\",\n            \"qty_required\": 1,\n            \"remarks\": \"string\",\n            \"sort_order\": 1\n        }\n    ],\n    \"charges\": [\n        {\n            \"service_code\": \"string\",\n            \"service_description\": \"string\",\n            \"qty\": 1,\n            \"unit_price\": 1,\n            \"currency\": \"string\"\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Submit inspection for review",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}/submit",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}",
+                                "submit"
+                            ]
+                        },
+                        "description": "Transitions the inspection from `open` → `for_review`. Once submitted,\nthe inspection is locked for editing.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comment\": \"string\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Approve inspection",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}/approve",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}",
+                                "approve"
+                            ]
+                        },
+                        "description": "Records an approval sign-off on a `for_review` inspection. Status stays `for_review`.\nUse `/complete` to finalize the inspection.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comment\": \"string\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Return inspection for revision",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}/return",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}",
+                                "return"
+                            ]
+                        },
+                        "description": "Transitions the inspection from `for_review` → `open`, unlocking it for editing.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comment\": \"string\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Complete inspection",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{id}}/complete",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{id}}",
+                                "complete"
+                            ]
+                        },
+                        "description": "Transitions the inspection from `for_review` → `completed`. This is the final state.\nA completed inspection cannot be modified.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"comment\": \"string\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Master Data — Dropdowns",
+            "item": [
+                {
+                    "name": "List service types",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/service-types",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "service-types"
+                            ]
+                        },
+                        "description": "Returns all active service types for use in inspection creation dropdowns."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List locations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/locations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "locations"
+                            ]
+                        },
+                        "description": "Returns all active locations."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List scope of works",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works"
+                            ]
+                        },
+                        "description": "Returns all active scope-of-work templates."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List customers",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/customers",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "customers"
+                            ]
+                        },
+                        "description": "Returns all active customers. Used when `charge_to_customer = true`."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List conditions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/conditions",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "conditions"
+                            ]
+                        },
+                        "description": "Returns all active item conditions (e.g. New, Used, Damaged)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List owners",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/owners",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "owners"
+                            ]
+                        },
+                        "description": "Returns all active owners."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List allocations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/allocations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "allocations"
+                            ]
+                        },
+                        "description": "Returns all active allocations."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List inventory items",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inventory-items",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inventory-items"
+                            ]
+                        },
+                        "description": "Returns all active inventory items for use as inspection line items."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List inspection parameters",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inspection-parameters",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inspection-parameters"
+                            ]
+                        },
+                        "description": "Returns all active inspection parameters used to record item results."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Service Types",
+            "item": [
+                {
+                    "name": "Create service type",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/service-types",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "service-types"
+                            ]
+                        },
+                        "description": "Creates a new service type. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get service type detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/service-types/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "service-types",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single service type by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update service type",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/service-types/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "service-types",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing service type. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete service type",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/service-types/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "service-types",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a service type. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Locations",
+            "item": [
+                {
+                    "name": "Create location",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/locations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "locations"
+                            ]
+                        },
+                        "description": "Creates a new location. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get location detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/locations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "locations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single location by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update location",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/locations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "locations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing location. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete location",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/locations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "locations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a location. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Scope of Works",
+            "item": [
+                {
+                    "name": "Create scope of work",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works"
+                            ]
+                        },
+                        "description": "Creates a new scope of work. Optionally accepts an `items` array to create nested items in a single request.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"service_type_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"is_active\": true,\n    \"items\": [\n        {\n            \"name\": \"string\",\n            \"description\": \"string\",\n            \"sort_order\": 1,\n            \"is_active\": true\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List scope of work items",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}/items",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}",
+                                "items"
+                            ]
+                        },
+                        "description": "Returns all items belonging to the given scope of work."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create scope of work item",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}/items",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}",
+                                "items"
+                            ]
+                        },
+                        "description": "Adds a new item to the given scope of work.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"sort_order\": 1,\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update scope of work item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}/items/{{itemId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}",
+                                "items",
+                                "{{itemId}}"
+                            ]
+                        },
+                        "description": "Updates an existing item within the given scope of work.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"sort_order\": 1,\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete scope of work item",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}/items/{{itemId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}",
+                                "items",
+                                "{{itemId}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a single item from the given scope of work."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get scope of work detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a scope of work, including nested `service_type` and `items`."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update scope of work",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates the scope of work header fields. To manage items use the nested item endpoints below.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"service_type_id\": \"00000000-0000-0000-0000-000000000000\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete scope of work",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/scope-of-works/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "scope-of-works",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a scope of work and all its nested items in a single transaction."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Customers",
+            "item": [
+                {
+                    "name": "Create customer",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/customers",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "customers"
+                            ]
+                        },
+                        "description": "Creates a new customer. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get customer detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/customers/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "customers",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single customer by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update customer",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/customers/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "customers",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing customer. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete customer",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/customers/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "customers",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a customer. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Conditions",
+            "item": [
+                {
+                    "name": "Create condition",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/conditions",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "conditions"
+                            ]
+                        },
+                        "description": "Creates a new condition (e.g. New, Used, Damaged). The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get condition detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/conditions/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "conditions",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single item condition by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update condition",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/conditions/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "conditions",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing condition. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete condition",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/conditions/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "conditions",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes a condition. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Owners",
+            "item": [
+                {
+                    "name": "Create owner",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/owners",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "owners"
+                            ]
+                        },
+                        "description": "Creates a new owner. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get owner detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/owners/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "owners",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single owner by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update owner",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/owners/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "owners",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing owner. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete owner",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/owners/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "owners",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes an owner. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Allocations",
+            "item": [
+                {
+                    "name": "Create allocation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/allocations",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "allocations"
+                            ]
+                        },
+                        "description": "Creates a new allocation. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get allocation detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/allocations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "allocations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single allocation by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update allocation",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/allocations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "allocations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing allocation. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete allocation",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/allocations/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "allocations",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes an allocation. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Inventory Items",
+            "item": [
+                {
+                    "name": "Create inventory item",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inventory-items",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inventory-items"
+                            ]
+                        },
+                        "description": "Creates a new inventory item. The `code` must be unique.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"category\": \"string\",\n    \"unit\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get inventory item detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inventory-items/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inventory-items",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single inventory item by ID."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update inventory item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inventory-items/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inventory-items",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing inventory item. The `code` must remain unique across all records.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"category\": \"string\",\n    \"unit\": \"string\",\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete inventory item",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inventory-items/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inventory-items",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes an inventory item. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Inspection Parameters",
+            "item": [
+                {
+                    "name": "Create inspection parameter",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inspection-parameters",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inspection-parameters"
+                            ]
+                        },
+                        "description": "Creates a new inspection parameter. When `value_type` is `select`, `options_json` is required. For all other types, `options_json` is automatically cleared.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"value_type\": \"boolean\",\n    \"options_json\": [\n        \"string\"\n    ],\n    \"is_required\": true,\n    \"sort_order\": 1,\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get inspection parameter detail",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inspection-parameters/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inspection-parameters",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Returns full detail of a single inspection parameter by ID, including `value_type` and `options_json`."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update inspection parameter",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inspection-parameters/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inspection-parameters",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Updates an existing inspection parameter. Changing `value_type` away from `select` automatically clears `options_json`.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": \"string\",\n    \"name\": \"string\",\n    \"description\": \"string\",\n    \"value_type\": \"boolean\",\n    \"options_json\": [\n        \"string\"\n    ],\n    \"is_required\": true,\n    \"sort_order\": 1,\n    \"is_active\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete inspection parameter",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/master/inspection-parameters/{{id}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "master",
+                                "inspection-parameters",
+                                "{{id}}"
+                            ]
+                        },
+                        "description": "Soft-deletes an inspection parameter. The record is retained in the database but excluded from active queries."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Inspection Item Results",
+            "item": [
+                {
+                    "name": "Save item results",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/v1/inspections/{{inspectionId}}/items/{{itemId}}/results",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "v1",
+                                "inspections",
+                                "{{inspectionId}}",
+                                "items",
+                                "{{itemId}}",
+                                "results"
+                            ]
+                        },
+                        "description": "Creates or updates inspection results for a specific item.\nResults are upserted by `inspection_parameter_id` — submitting the same parameter\nagain updates the existing result. After saving, `progress_percentage` on the item\nis recalculated automatically.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"results\": [\n        {\n            \"inspection_parameter_id\": \"00000000-0000-0000-0000-000000000000\",\n            \"result_value\": \"string\",\n            \"result_status\": \"pass\",\n            \"notes\": \"string\"\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}

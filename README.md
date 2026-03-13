@@ -270,8 +270,3 @@ All API responses follow this standard envelope:
 > `stack_trace` is always `null` outside the local environment.
 
 ---
-
-## Architecture Reference
-
-- Backend architecture rules: [`BE/CLAUDE.md`](BE/CLAUDE.md)
-- Frontend architecture rules: [`FE/project-structure.md`](FE/project-structure.md)
