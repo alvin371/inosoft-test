@@ -6,17 +6,48 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src --ext .vue,.ts",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "vue": "^3.5.30"
+    "@headlessui/vue": "^1.7.23",
+    "@tanstack/vue-query": "^5.92.9",
+    "@vee-validate/yup": "^4.15.1",
+    "@vueuse/core": "^11.0.0",
+    "axios": "^1.7.0",
+    "date-fns": "^4.0.0",
+    "nprogress": "^0.2.0",
+    "vee-validate": "^4.13.0",
+    "vue": "^3.5.30",
+    "vue-router": "^4.4.0",
+    "vue-toastification": "^2.0.0-rc.5",
+    "vuex": "^4.1.0",
+    "yup": "^1.4.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/user-event": "^14.5.0",
+    "@testing-library/vue": "^8.1.0",
     "@types/node": "^24.12.0",
+    "@types/nprogress": "^0.2.3",
     "@vitejs/plugin-vue": "^6.0.5",
+    "@vitest/coverage-v8": "^3.0.0",
+    "@vue/test-utils": "^2.4.0",
     "@vue/tsconfig": "^0.9.0",
+    "autoprefixer": "^10.4.0",
+    "jsdom": "^26.0.0",
+    "msw": "^2.7.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
     "typescript": "~5.9.3",
+    "unplugin-auto-import": "^19.0.0",
+    "unplugin-vue-components": "^28.0.0",
     "vite": "^8.0.0",
+    "vitest": "^3.0.0",
     "vue-tsc": "^3.2.5"
   }
 }
