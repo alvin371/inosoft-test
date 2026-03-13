@@ -8,8 +8,10 @@ use App\Models\InventoryStock;
 use App\Models\InventoryItem;
 use App\Models\Lot;
 use App\Repositories\Contracts\InspectionRepositoryInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class InspectionService
 {
@@ -193,19 +195,42 @@ class InspectionService
 
     private function resolveAvailableQty(Inspection $inspection, string $inventoryItemId, array $lotData): float
     {
-        $stock = InventoryStock::query()
-            ->where('location_id', $inspection->location_id)
-            ->where('inventory_item_id', $inventoryItemId)
-            ->where('lot_id', $lotData['lot_id'])
-            ->when(array_key_exists('allocation_id', $lotData), fn ($query) => $query->where('allocation_id', $lotData['allocation_id']))
-            ->when(array_key_exists('owner_id', $lotData), fn ($query) => $query->where('owner_id', $lotData['owner_id']))
-            ->when(array_key_exists('condition_id', $lotData), fn ($query) => $query->where('condition_id', $lotData['condition_id']))
-            ->value('available_qty');
+        $stock = $this->resolveInventoryStockQty($inspection, $inventoryItemId, $lotData);
 
         if ($stock !== null) {
-            return (float) $stock;
+            return $stock;
+        }
+
+        $lotQty = Lot::query()
+            ->whereKey($lotData['lot_id'] ?? null)
+            ->value('available_qty');
+
+        if ($lotQty !== null) {
+            return (float) $lotQty;
         }
 
         return (float) ($lotData['available_qty'] ?? 0);
+    }
+
+    private function resolveInventoryStockQty(Inspection $inspection, string $inventoryItemId, array $lotData): ?float
+    {
+        if (! Schema::hasTable('inventory_stocks')) {
+            return null;
+        }
+
+        try {
+            $stock = InventoryStock::query()
+                ->where('location_id', $inspection->location_id)
+                ->where('inventory_item_id', $inventoryItemId)
+                ->where('lot_id', $lotData['lot_id'])
+                ->when(array_key_exists('allocation_id', $lotData), fn ($query) => $query->where('allocation_id', $lotData['allocation_id']))
+                ->when(array_key_exists('owner_id', $lotData), fn ($query) => $query->where('owner_id', $lotData['owner_id']))
+                ->when(array_key_exists('condition_id', $lotData), fn ($query) => $query->where('condition_id', $lotData['condition_id']))
+                ->value('available_qty');
+        } catch (QueryException) {
+            return null;
+        }
+
+        return $stock === null ? null : (float) $stock;
     }
 }

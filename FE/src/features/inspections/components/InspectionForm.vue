@@ -79,6 +79,10 @@ const [relatedToId] = defineField('related_to_id')
 
 const canSearchOrderInformation = computed(() => Boolean(locationId.value))
 
+function scopeItemLabel(item: ScopeOfWorkDetail['items'][number], index: number) {
+  return item.description || `Step ${item.sort_order ?? index + 1}`
+}
+
 function syncItems(items: InspectionFormItemValue[]) {
   orderItems.value = items
   setFieldValue('items', items)
@@ -278,9 +282,9 @@ function onSubmit(action: 'save_open' | 'submit') {
       <div v-if="scopeItems.length > 0" class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
         <p class="mb-2 text-sm font-medium text-gray-700">Scope Included</p>
         <ul class="space-y-2 text-sm text-gray-600">
-          <li v-for="item in scopeItems" :key="item.id" class="flex gap-2">
+          <li v-for="(item, index) in scopeItems" :key="item.id" class="flex gap-2">
             <span class="text-gray-400">•</span>
-            <span>{{ item.description }}</span>
+            <span>{{ scopeItemLabel(item, index) }}</span>
           </li>
         </ul>
       </div>

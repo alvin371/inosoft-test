@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import AppSkeleton from '@/components/feedback/AppSkeleton.vue'
@@ -13,18 +12,20 @@ import { useInspectionList } from '../composables/useInspectionList'
 import { inspectionApi } from '@/api/modules/inspection.api'
 import type { InspectionListItem, InspectionDetail, InspectionStatus } from '@/types/inspection.types'
 
-const router = useRouter()
-
 const {
   items,
   pagination,
   filters,
   isLoading,
+  isSubmitting,
   error,
   fetchList,
   applyFilter,
   changePage,
+  navigateToDetail,
+  navigateToEdit,
   navigateToCreate,
+  submitInspection,
 } = useInspectionList()
 
 // --- Tabs ---
@@ -77,7 +78,19 @@ async function toggleRow(item: InspectionListItem) {
 }
 
 function handleRowClick(item: InspectionListItem) {
-  void router.push({ name: 'inspection.detail', params: { id: item.id } })
+  navigateToDetail(item.id)
+}
+
+function handleSeeDetail(item: InspectionListItem) {
+  navigateToDetail(item.id)
+}
+
+function handleEdit(item: InspectionListItem) {
+  navigateToEdit(item.id)
+}
+
+function handleSubmitForReview(item: InspectionListItem) {
+  void submitInspection(item.id)
 }
 
 function handleSearch(value: string) {
@@ -169,8 +182,12 @@ onMounted(() => {
           :expanded-rows="expandedRows"
           :loading-rows="loadingRows"
           :row-details="rowDetails"
+          :action-loading="isSubmitting"
           @toggle-row="toggleRow"
           @row-click="handleRowClick"
+          @see-detail="handleSeeDetail"
+          @submit-review="handleSubmitForReview"
+          @edit="handleEdit"
         />
         <BasePagination :meta="pagination" @page-change="changePage" />
       </div>

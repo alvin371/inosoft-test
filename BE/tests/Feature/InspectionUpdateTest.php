@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Concerns\CreatesTestData;
 use Tests\TestCase;
 
@@ -69,6 +70,34 @@ class InspectionUpdateTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(2, $inspection->fresh()->items()->count());
+    }
+
+    public function test_update_items_falls_back_when_inventory_stocks_table_is_unavailable(): void
+    {
+        $inspection = $this->createOpenInspection();
+
+        Schema::dropIfExists('inventory_stocks');
+
+        $response = $this->putJson("/api/v1/inspections/{$inspection->id}", [
+            'items' => [
+                [
+                    'inventory_item_id' => $this->inventoryItem->id,
+                    'lots' => [
+                        [
+                            'lot_id' => $this->lot->id,
+                            'allocation_id' => $this->allocation->id,
+                            'owner_id' => $this->owner->id,
+                            'condition_id' => $this->condition->id,
+                            'qty_required' => 10,
+                            'inspection_required' => true,
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response->assertOk();
+        $this->assertSame('12.0000', $inspection->fresh()->items()->first()->available_qty);
     }
 
     public function test_update_related_to_lot_on_open_inspection(): void

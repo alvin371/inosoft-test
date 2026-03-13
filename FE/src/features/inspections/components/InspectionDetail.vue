@@ -9,6 +9,10 @@ interface Props {
 }
 
 defineProps<Props>()
+
+function scopeItemLabel(item: NonNullable<InspectionDetail['scope_of_work']>['items'][number], index: number) {
+  return item.description || `Step ${item.sort_order ?? index + 1}`
+}
 </script>
 
 <template>
@@ -65,8 +69,8 @@ defineProps<Props>()
       <div v-if="inspection.scope_of_work?.items?.length" class="col-span-2">
         <dt class="text-xs font-medium text-gray-500 uppercase">Scope Included</dt>
         <dd class="mt-2 space-y-1 text-sm text-gray-900">
-          <div v-for="item in inspection.scope_of_work.items" :key="item.id">
-            {{ item.description }}
+          <div v-for="(item, index) in inspection.scope_of_work.items" :key="item.id">
+            {{ scopeItemLabel(item, index) }}
           </div>
         </dd>
       </div>

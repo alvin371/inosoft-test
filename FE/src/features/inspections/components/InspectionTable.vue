@@ -1,27 +1,90 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import InspectionStatusBadge from './InspectionStatusBadge.vue'
 import { formatDate } from '@/utils/date.util'
 import type { InspectionListItem, InspectionDetail, InspectionItemResult } from '@/types/inspection.types'
+import { canTransitionTo, isEditable } from '@/utils/workflow.util'
 
 interface Props {
   items: InspectionListItem[]
   expandedRows: Set<string>
   loadingRows: Set<string>
   rowDetails: Record<string, InspectionDetail>
+  actionLoading?: boolean
 }
 
 defineProps<Props>()
 
-defineEmits<{
+const emit = defineEmits<{
   'toggle-row': [item: InspectionListItem]
   'row-click': [item: InspectionListItem]
+  'see-detail': [item: InspectionListItem]
+  'submit-review': [item: InspectionListItem]
+  edit: [item: InspectionListItem]
 }>()
+
+const openMenuId = ref<string | null>(null)
+const menuRefs = ref<Record<string, HTMLElement | null>>({})
+
+function setMenuRef(id: string, element: Element | null) {
+  menuRefs.value[id] = element instanceof HTMLElement ? element : null
+}
+
+function toggleMenu(id: string) {
+  openMenuId.value = openMenuId.value === id ? null : id
+}
+
+function closeMenu() {
+  openMenuId.value = null
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!openMenuId.value) return
+
+  const menuElement = menuRefs.value[openMenuId.value]
+  const target = event.target
+  if (menuElement && target instanceof Node && !menuElement.contains(target)) {
+    closeMenu()
+  }
+}
+
+function handleEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    closeMenu()
+  }
+}
+
+function canSubmit(item: InspectionListItem) {
+  return canTransitionTo(item.status, 'for_review')
+}
+
+function canEdit(item: InspectionListItem) {
+  return isEditable(item.status)
+}
+
+function handleAction(action: 'see-detail' | 'submit-review' | 'edit', item: InspectionListItem) {
+  if (action === 'submit-review' && !canSubmit(item)) return
+  if (action === 'edit' && !canEdit(item)) return
+
+  emit(action, item)
+  closeMenu()
+}
 
 function calcProgress(results?: InspectionItemResult[]): number {
   if (!results || results.length === 0) return 0
   const nonPending = results.filter((r) => r.status !== 'pending').length
   return Math.round((nonPending / results.length) * 100)
 }
+
+onMounted(() => {
+  document.addEventListener('click', handleDocumentClick)
+  document.addEventListener('keydown', handleEscape)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleDocumentClick)
+  document.removeEventListener('keydown', handleEscape)
+})
 </script>
 
 <template>
@@ -99,12 +162,60 @@ function calcProgress(results?: InspectionItemResult[]): number {
               <InspectionStatusBadge :status="item.status" />
             </td>
             <td class="pr-3 py-3">
-              <button
-                class="p-1 rounded hover:bg-gray-200 text-gray-500 text-base leading-none"
-                @click.stop
+              <div
+                class="relative flex justify-end"
+                :ref="(el) => setMenuRef(item.id, el)"
               >
-                ⋮
-              </button>
+                <button
+                  type="button"
+                  class="p-1 rounded hover:bg-gray-200 text-gray-500 text-base leading-none"
+                  aria-label="Open row actions"
+                  :aria-expanded="openMenuId === item.id"
+                  @click.stop="toggleMenu(item.id)"
+                >
+                  ⋮
+                </button>
+
+                <div
+                  v-if="openMenuId === item.id"
+                  class="absolute right-0 top-full z-10 mt-1 w-44 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
+                  @click.stop
+                >
+                  <button
+                    type="button"
+                    class="flex w-full items-center px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-50"
+                    @click.stop="handleAction('see-detail', item)"
+                  >
+                    See Detail
+                  </button>
+                  <button
+                    type="button"
+                    class="flex w-full items-center px-3 py-2 text-left text-sm transition-colors"
+                    :class="
+                      canSubmit(item) && !actionLoading
+                        ? 'text-gray-700 hover:bg-gray-50'
+                        : 'cursor-not-allowed text-gray-400'
+                    "
+                    :disabled="!canSubmit(item) || actionLoading"
+                    @click.stop="handleAction('submit-review', item)"
+                  >
+                    Submit for Review
+                  </button>
+                  <button
+                    type="button"
+                    class="flex w-full items-center px-3 py-2 text-left text-sm transition-colors"
+                    :class="
+                      canEdit(item)
+                        ? 'text-gray-700 hover:bg-gray-50'
+                        : 'cursor-not-allowed text-gray-400'
+                    "
+                    :disabled="!canEdit(item)"
+                    @click.stop="handleAction('edit', item)"
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
             </td>
           </tr>
 
