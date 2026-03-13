@@ -15,11 +15,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+        ]);
+
+        $this->call([
+            ServiceTypeSeeder::class,
+            LocationSeeder::class,
+            CustomerSeeder::class,
+            ConditionSeeder::class,
+            OwnerSeeder::class,
+            AllocationSeeder::class,
+            InventoryItemSeeder::class,
+            InspectionParameterSeeder::class,
+            ScopeOfWorkSeeder::class,
+            LotSeeder::class,
+            InventoryStockSeeder::class,
+            InspectionSeeder::class,
         ]);
     }
 }
